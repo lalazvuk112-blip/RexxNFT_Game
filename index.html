@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<script src="https://telegram.org"></script>
+<style>
+body{background:#0b0b10;color:#fff;font-family:sans-serif;text-align:center;margin:0;padding:15px}
+.top{display:flex;justify-content:space-between;background:#161622;padding:12px;border-radius:12px;margin-bottom:20px;font-weight:bold}
+.box{position:relative;height:110px;background:#14141f;border:2px solid #2e2e42;border-radius:14px;overflow:hidden;margin:15px 0}
+.line{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#ff2a5f;z-index:2}
+.tape{display:flex;height:100%;align-items:center}
+.item{min-width:90px;height:90px;margin:0 5px;background:#1e1e2d;border-radius:10px;display:flex;flex-direction:column;justify-content:center;font-size:32px;border-bottom:3px solid #00ff88}
+.item span{font-size:10px;margin-top:4px}
+.btn{width:100%;padding:15px;font-size:17px;font-weight:bold;background:#00ff88;color:#000;border:none;border-radius:12px}
+.btn:disabled{background:#333;color:#777}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+.card{background:#161622;padding:8px;border-radius:10px;font-size:26px}
+.card div{font-size:10px;margin:4px 0}
+.card button{width:100%;background:#ffaa00;border:none;border-radius:5px;padding:5px;font-weight:bold;font-size:10px}
+</style>
+</head>
+<body>
+<div class="top"><span style="color:#ffaa00">⭐ <b id="bal">500</b></span><button onclick="bal+=500;upd()" style="background:#2a2a3d;color:#fff;border:none;border-radius:6px;padding:4px 10px">+500 ⭐</button></div>
+<h3 style="color:#00ff88;margin:0">VIRUS NFT CASE</h3>
+<div class="box"><div class="line"></div><div class="tape" id="tape"></div></div>
+<button class="btn" id="sb" onclick="spin()">ОТКРЫТЬ ЗА 50 ⭐</button>
+<div class="grid" id="inv"></div>
+<script>
+const tg=window.Telegram?.WebApp;if(tg){tg.expand();tg.setHeaderColor('#0b0b10')}
+let bal=500,inv=[];
+const P=[{n:"Plush Pepe",e:"🐸",w:5},{n:"Durov Cap",e:"🧢",w:15},{n:"Snooze",e:"💤",w:30},{n:"Lol Pop",e:"🍭",w:50}];
+const t=document.getElementById('tape');
+function fill(win){
+  t.style.transition='none';t.style.transform='translateX(0)';t.innerHTML='';
+  for(let i=0;i<40;i++){
+    let x=(i===35&&win)?win:P[Math.floor(Math.random()*P.length)];
+    t.innerHTML+=`<div class="item">${x.e}<span>${x.n}</span></div>`;
+  }
+}
+fill();
+function spin(){
+  if(bal<50)return alert("Мало звёзд!");
+  bal-=50;upd();document.getElementById('sb').disabled=true;
+  let r=Math.random()*100,s=0,win=P[3];
+  for(let p of P){s+=p.w;if(r<=s){win=p;break}}
+  fill(win);
+  setTimeout(()=>{
+    let w=document.querySelector('.box').offsetWidth;
+    t.style.transition='transform 4s cubic-bezier(.1,.85,.2,1)';
+    t.style.transform=`translateX(-${35*100-w/2+50}px)`;
+  },50);
+  setTimeout(()=>{
+    inv.unshift({n:win.n,e:win.e,ok:0});render();
+    document.getElementById('sb').disabled=false;
+    tg?tg.showAlert("Выпал: "+win.n):alert("Выпал: "+win.n);
+  },4200);
+}
+function render(){
+  document.getElementById('inv').innerHTML=inv.map((x,i)=>`<div class="card">${x.e}<div>${x.n}</div><button onclick="out(${i})" ${x.ok?'disabled':''}>${x.ok?'✅ УШЛО':'ВЫВЕСТИ'}</button></div>`).join('');
+}
+function out(i){inv[i].ok=1;render();tg?tg.showAlert("Заявка на вывод отправлена!"):alert("Заявка отправлена!")}
+function upd(){document.getElementById('bal').innerText=bal}
+</script>
+</body>
+</html>
